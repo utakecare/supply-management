@@ -24,8 +24,6 @@ import java.util.Set;
 public class DeliveryService {
 
     private static final DateTimeFormatter RU_DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-    private static final BigDecimal ZERO_WEIGHT = new BigDecimal("0.000");
-    private static final BigDecimal ZERO_COST = new BigDecimal("0.00");
 
     private final DeliveryRepository deliveryRepository;
     private final SupplierPriceRepository supplierPriceRepository;

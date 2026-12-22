@@ -1,6 +1,7 @@
 package ru.supplymanagement.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import ru.supplymanagement.dto.ProductDto;
 import ru.supplymanagement.dto.SupplierDto;
@@ -47,6 +48,15 @@ public class CatalogService {
             throw ApiException.badRequest("Не указан поставщик");
         }
         return supplierRepository.findById(supplierId)
+                .orElseThrow(() -> ApiException.notFound("Поставщик с id=" + supplierId + " не найден"));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Supplier requireSupplierForUpdate(Long supplierId) {
+        if (supplierId == null) {
+            throw ApiException.badRequest("Не указан поставщик");
+        }
+        return supplierRepository.findByIdForUpdate(supplierId)
                 .orElseThrow(() -> ApiException.notFound("Поставщик с id=" + supplierId + " не найден"));
     }
 

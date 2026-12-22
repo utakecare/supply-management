@@ -52,7 +52,7 @@ public class SupplierPriceService {
 
     @Transactional
     public SupplierPriceResponse create(Long supplierId, SupplierPriceRequest request) {
-        Supplier supplier = catalogService.requireSupplier(supplierId);
+        Supplier supplier = catalogService.requireSupplierForUpdate(supplierId);
         Product product = catalogService.requireProduct(request.productId());
 
         if (request.validTo().isBefore(request.validFrom())) {
@@ -69,14 +69,14 @@ public class SupplierPriceService {
         }
 
         BigDecimal pricePerKg = request.pricePerKg().setScale(2, RoundingMode.HALF_UP);
-        SupplierPrice saved = supplierPriceRepository.save(
+        SupplierPrice saved = supplierPriceRepository.saveAndFlush(
                 new SupplierPrice(supplier, product, pricePerKg, request.validFrom(), request.validTo()));
         return toResponse(saved);
     }
 
     @Transactional
     public void delete(Long supplierId, Long priceId) {
-        catalogService.requireSupplier(supplierId);
+        catalogService.requireSupplierForUpdate(supplierId);
         SupplierPrice price = supplierPriceRepository.findByIdAndSupplierId(priceId, supplierId)
                 .orElseThrow(() -> ApiException.notFound(
                         "Цена с id=" + priceId + " у поставщика с id=" + supplierId + " не найдена"));
