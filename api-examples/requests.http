@@ -1,0 +1,150 @@
+# Сценарий запросов к API приложения
+
+@baseUrl = http://localhost:8080
+
+### 1. Справочник поставщиков
+GET {{baseUrl}}/api/suppliers
+Accept: application/json
+
+### 2. Справочник продукции (2 вида яблок и 2 вида груш)
+GET {{baseUrl}}/api/products
+Accept: application/json
+
+### 3. Все цены поставщика 1
+GET {{baseUrl}}/api/suppliers/1/prices
+Accept: application/json
+
+### 4. Действующие цены поставщика 1 на дату поставки
+GET {{baseUrl}}/api/suppliers/1/prices?onDate=2026-12-22
+Accept: application/json
+
+### 5. Установить цену на «Яблоки Голден» для поставщика 1 на январь 2027
+POST {{baseUrl}}/api/suppliers/1/prices
+Content-Type: application/json
+Accept: application/json
+
+{
+  "productId": 1,
+  "pricePerKg": 125.00,
+  "validFrom": "2027-01-01",
+  "validTo": "2027-01-31"
+}
+
+### 6. Принять многострочную поставку от поставщика 1 на 22.12.2026
+POST {{baseUrl}}/api/deliveries
+Content-Type: application/json
+Accept: application/json
+
+{
+  "supplierId": 1,
+  "deliveryDate": "2026-12-22",
+  "items": [
+    { "productId": 1, "weightKg": 120.500 },
+    { "productId": 2, "weightKg": 80.250 },
+    { "productId": 4, "weightKg": 45.000 }
+  ]
+}
+
+### 7. Журнал всех поставок (сортировка: дата и id по убыванию)
+GET {{baseUrl}}/api/deliveries
+Accept: application/json
+
+### 8. Журнал поставок с фильтрами по периоду и поставщику
+GET {{baseUrl}}/api/deliveries?from=2026-12-16&to=2026-12-22&supplierId=1
+Accept: application/json
+
+### 9. Карточка поставки id=6
+GET {{baseUrl}}/api/deliveries/6
+Accept: application/json
+
+### 10. Отчёт за ноябрь–декабрь 2026 (с созданной поставкой id=6)
+GET {{baseUrl}}/api/reports/deliveries?from=2026-11-01&to=2026-12-31
+Accept: application/json
+
+### 11. Пустой отчёт за период без поставок
+GET {{baseUrl}}/api/reports/deliveries?from=2027-02-01&to=2027-02-28
+Accept: application/json
+
+### 12. Ошибка 400: пустой список продукции в поставке
+POST {{baseUrl}}/api/deliveries
+Content-Type: application/json
+Accept: application/json
+
+{
+  "supplierId": 1,
+  "deliveryDate": "2026-12-22",
+  "items": []
+}
+
+### 13. Ошибка 400: один вид продукции указан в поставке дважды
+POST {{baseUrl}}/api/deliveries
+Content-Type: application/json
+Accept: application/json
+
+{
+  "supplierId": 1,
+  "deliveryDate": "2026-12-22",
+  "items": [
+    { "productId": 1, "weightKg": 10.000 },
+    { "productId": 1, "weightKg": 5.000 }
+  ]
+}
+
+### 14. Ошибка 409: период цены пересекается с существующим
+POST {{baseUrl}}/api/suppliers/1/prices
+Content-Type: application/json
+Accept: application/json
+
+{
+  "productId": 1,
+  "pricePerKg": 130.00,
+  "validFrom": "2026-12-01",
+  "validTo": "2027-01-31"
+}
+
+### 15. Ошибка 422: на дату поставки нет действующей цены
+POST {{baseUrl}}/api/deliveries
+Content-Type: application/json
+Accept: application/json
+
+{
+  "supplierId": 3,
+  "deliveryDate": "2027-01-15",
+  "items": [
+    { "productId": 1, "weightKg": 10.000 }
+  ]
+}
+
+### 16. Ошибка 404: поставка не найдена
+GET {{baseUrl}}/api/deliveries/999
+Accept: application/json
+
+### 17. Ошибка 400: начало периода отчёта позже окончания
+GET {{baseUrl}}/api/reports/deliveries?from=2026-12-31&to=2026-12-01
+Accept: application/json
+
+### 18. Ошибка 404: несуществующий путь
+GET {{baseUrl}}/api/unknown
+Accept: application/json
+
+### 19. Ошибка 405: метод не поддерживается для справочника
+POST {{baseUrl}}/api/suppliers
+Content-Type: application/json
+Accept: application/json
+
+{}
+
+### 20. Ошибка 415: тело запроса не в формате JSON
+POST {{baseUrl}}/api/deliveries
+Content-Type: text/plain
+Accept: application/json
+
+weight=10
+
+### 21. Удалить созданную поставку id=6 (204 No Content)
+DELETE {{baseUrl}}/api/deliveries/6
+Accept: application/json
+
+### 22. Удалить созданную цену id=13 (204 No Content)
+DELETE {{baseUrl}}/api/suppliers/1/prices/13
+Accept: application/json
