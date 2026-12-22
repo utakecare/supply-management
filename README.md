@@ -249,3 +249,7 @@ Content-Type: application/json
 | Таблицы из объектов Backend (Hibernate, PostgreSQL) | JPA-сущности в `entity/`, `spring.jpa.hibernate.ddl-auto=update` |
 | Backend: Java, Spring, Hibernate | Spring Boot 4.2.1, Java 21, Hibernate 7.4.18 (`pom.xml`) |
 | JSON-примеры запросов на каждое API | `api-examples/requests.http` |
+
+## Решения заданий 1 и 2
+
+Решения для заданий 1 и 2 находятся в файле [`solutions/solutions.sql`](solutions/solutions.sql).
