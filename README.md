@@ -237,8 +237,6 @@ Content-Type: application/json
 | `deliveries` | `Delivery` | Поставки |
 | `delivery_items` | `DeliveryItem` | Позиции поставки: вес, зафиксированная цена за кг, стоимость |
 
-## Структура проекта
-
 
 ## Соответствие требованиям задания
 
