@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: supply-management
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/supply_management}
+    username: ${SPRING_DATASOURCE_USERNAME:supply}
+    password: ${SPRING_DATASOURCE_PASSWORD:supply}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Таблицы создаются и обновляются Hibernate по @Entity-классам.
+      ddl-auto: update
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+    show-sql: false
+
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-cache: true
+
+server:
+  port: ${SERVER_PORT:8080}
+
+app:
+  # При первом запуске наполняет БД демонстрационными данными (3 поставщика, 4 вида продукции, цены, поставки).
+  seed-demo-data: ${SEED_DEMO_DATA:true}
+
+logging:
+  level:
+    ru.supplymanagement: INFO

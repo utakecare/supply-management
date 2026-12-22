@@ -1,0 +1,41 @@
+name: supply-management
+
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: supply-db
+    environment:
+      POSTGRES_DB: supply_management
+      POSTGRES_USER: supply
+      POSTGRES_PASSWORD: supply
+    ports:
+      - "5432:5432"
+    volumes:
+      # В PostgreSQL 18 официальный образ хранит данные в /var/lib/postgresql/18/docker.
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U supply -d supply_management"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  app:
+    build:
+      context: .
+    container_name: supply-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/supply_management
+      SPRING_DATASOURCE_USERNAME: supply
+      SPRING_DATASOURCE_PASSWORD: supply
+      SEED_DEMO_DATA: "true"
+      TZ: Europe/Moscow
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
